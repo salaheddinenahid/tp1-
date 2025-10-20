@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carte Interactive IAV Hassan II - par Salaheddine NAHID & ahmed AILLAL</title>
+
+    <link rel="stylesheet" href="leaflet.css" />
+
+    <script src="leaflet.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        #map {
+            height: 100vh; 
+            width: 100%;
+            background-color: #eee; 
+        }
+        .popup-image {
+            width: 250px; height: auto; border-radius: 5px; margin-top: 10px; 
+        }
+        #info-box {
+            position: absolute; top: 20px; right: 20px;         
+            width: 300px; background: rgba(255, 255, 255, 0.9);
+            padding: 15px 20px; border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1000; pointer-events: auto;
+        }
+        .leaflet-top.leaflet-right {
+            top: 10px; 
+        }
+        #info-box h3 { margin-top: 0; margin-bottom: 10px; color: #333; }
+        #info-box p { margin-bottom: 5px; font-size: 0.95em; color: #555; } /* Légère modification de la marge */
+        #info-box .student-info { margin-bottom: 15px; } /* Nouvelle classe pour la clarté */
+        #info-box hr { border: 0; border-top: 1px solid #ccc; margin: 15px 0; }
+        .contact-button {
+            display: block; text-decoration: none; padding: 10px 15px;
+            border-radius: 5px; text-align: center; font-weight: bold;
+            margin-bottom: 8px; transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .contact-button:hover {
+            transform: translateY(-2px); box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .linkedin-btn { background-color: #0077B5; color: white; }
+        .email-btn { background-color: #4CAF50; color: white; }
+        #home-btn { background-color: #607D8B; color: white; }
+        #locate-btn { background-color: #f44336; color: white; }
+
+        /* NOUVEAU STYLE POUR LE LOGO */
+        #iav-logo {
+            display: block; /* Pour centrer l'image */
+            margin: 0 auto 15px auto; /* Centre l'image et ajoute de l'espace en bas */
+            max-width: 100px; /* Taille maximale pour qu'il ne soit pas trop grand */
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="map"></div>
+
+    <div id="info-box">
+        <img src="logo_iav.png" alt="Logo IAV Hassan II" id="iav-logo">
+
+        <h3>Développeurs de la carte :</h3>
+        <p class="student-info">
+            <b>Salaheddine NAHID</b><br>
+            Étudiant en 5ème année, Sciences Géomatiques et Ingénierie Topographique.
+        </p>
+        <p class="student-info">
+            <b>Ahmed AILLAL</b><br>
+            Étudiant en 5ème année, Sciences Géomatiques et Ingénierie Topographique.
+        </p>
+        
+        <hr>
+        <a href="https://ma.linkedin.com/in/salaheddine-nahid-1a6132223" target="_blank" class="contact-button linkedin-btn">Profil LinkedIn Salaheddine</a>
+        <a href="mailto:salaheddine.third@gmail.com" class="contact-button email-btn">Contactez Salaheddine par Email</a>
+        <hr>
+        <a href="#" id="home-btn" class="contact-button">Retour à l'accueil (IAV)</a>
+        <a href="#" id="locate-btn" class="contact-button">📍 Me Situer</a>
+    </div>
+
+
+    <script>
+        // Le script JavaScript reste identique aux instructions précédentes.
+        // J'ai juste ajouté une vérification L pour debug en cas de problème de chargement.
+        if (typeof L === 'undefined') {
+            alert("ERREUR CRITIQUE : Le fichier 'leaflet.js' n'est pas chargé. Vérifiez le chemin d'accès.");
+        } else {
+
+            const map = L.map('map').setView([33.975, -6.867], 17);
+    
+            const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            });
+    
+            const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles &copy; Esri &mdash; Source: Esri, ...'
+            });
+    
+            osm.addTo(map);
+            
+            const locations = [
+                { lat: 33.97521789099262, lng: -6.865993174952508, name: "Salle Halieutique", image: "salle halieutique.png" },
+                { lat: 33.97476292328283, lng: -6.867007500230476, name: "Grand Amphi", image: "grand amphi.jpg" },
+                { lat: 33.9753924709791, lng: -6.868666145339099, name: "Club El Harka", image: "club el harka.jpg" },
+                { lat: 33.97655103818508, lng: -6.866943706174709, name: "Département Topo", image: "département topo .jpg" },
+                { lat: 33.97714353248025, lng: -6.866278968563273, name: "Pôle Digital", image: "pole digital.jpg" },
+                { lat: 33.97367310993368, lng: -6.867953996390705, name: "Département Vétérinaire", image: "département véto.jpg" },
+                { lat: 33.97260943952129, lng: -6.869020228123964, name: "Amphi APESA", image: "amphi apesa.jpg" }
+            ];
+            
+            const iavBoundary = [
+                [33.97081547407958, -6.867463291059138],[33.973068378028536, -6.870677988889042],
+                [33.97470548885106, -6.870559971701119],[33.98163789187141, -6.863974193242255],
+                [33.98088119310198, -6.862807470630206],[33.980732275375495, -6.861440322554321],
+                [33.97669324384529, -6.865554957316128],[33.97584675228155, -6.865522807136961],
+                [33.97463368581199, -6.863810085046714]
+            ];
+    
+            const markerGroup = L.layerGroup();
+            locations.forEach(location => {
+                let popupContent = `<b>${location.name}</b>`; 
+                if (location.image) {
+                    popupContent += `<br><img src="${location.image}" alt="${location.name}" class="popup-image">`;
+                }
+                L.marker([location.lat, location.lng])
+                    .bindPopup(popupContent, { maxWidth: 260 })
+                    .addTo(markerGroup);
+            });
+    
+            const iavPolygon = L.polygon(iavBoundary, {
+                color: '#c27c00', fillOpacity: 0.3, weight: 2, fillColor: '#f39c12'
+            });
+    
+            markerGroup.addTo(map);
+            iavPolygon.addTo(map);
+    
+            const baseMaps = {
+                "Plan (Rues)": osm,
+                "Satellite": satellite
+            };
+            const overlayMaps = {
+                "Lieux de l'IAV": markerGroup,
+                "Délimitation IAV": iavPolygon
+            };
+            L.control.layers(baseMaps, overlayMaps, { position: 'topright' }).addTo(map);
+    
+            L.control.scale({ imperial: false, metric: true }).addTo(map);
+    
+            document.getElementById('home-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                map.setView([33.975, -6.867], 17);
+            });
+    
+            document.getElementById('locate-btn').addEventListener('click', function(e) {
+                e.preventDefault();
+                map.locate({ setView: true, maxZoom: 18 });
+            });
+    
+            map.on('locationfound', function(e) {
+                L.marker(e.latlng).addTo(map)
+                    .bindPopup("Vous êtes ici (à ~" + e.accuracy.toFixed(0) + "m près)").openPopup();
+                L.circle(e.latlng, { radius: e.accuracy }).addTo(map);
+            });
+    
+            map.on('locationerror', function(e) {
+                alert("Localisation impossible. Veuillez vérifier vos autorisations.\n\nErreur: " + e.message);
+            });
+        
+        }
+    </script>
+    
+</body>
+</html>
